@@ -5,7 +5,9 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "sideEffects": ["*.css"],
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -14,10 +16,15 @@
     "./styles.css": "./src/styles.css",
     "./theme.css": "./src/theme.css"
   },
-  "files": ["dist", "src/*.css"],
+  "files": [
+    "dist",
+    "src/*.css"
+  ],
   "scripts": {
     "build": "tsc",
-    "prepack": "tsc"
+    "prepack": "tsc",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "tsc -p .storybook && storybook build"
   },
   "packageManager": "pnpm@10.34.10",
   "peerDependencies": {
@@ -26,12 +33,23 @@
     "tailwindcss": ">=4"
   },
   "peerDependenciesMeta": {
-    "@types/react": { "optional": true }
+    "@types/react": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@fontsource/poppins": "^5.3.1",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.3.0",
     "react": "^19.2.4",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.7",
     "tailwindcss": "^4.2.4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
   }
 }

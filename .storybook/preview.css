@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "../src/styles.css";
+
+/* Tailwind's reset removes list numbers, which the README on Welcome needs. */
+.sbdocs ol {
+  list-style: decimal;
+}
