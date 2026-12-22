@@ -1,0 +1,115 @@
+/* VPromise shared style: tokens. Values come from the Figma page
+   "Sistema de Diseño".
+   Keep app-specific names (background, accent, muted, primary…) out of this
+   file: the apps define their own under those names. */
+
+/* This hosted Ade has unaccented capitals and basic punctuation only. It maps
+   0-9 to empty outlines, so without the unicode-range every digit would render
+   blank instead of falling back to Poppins. Lowercase, Ñ, ¿ and accented
+   capitals also fall back. A complete Ade file would remove the need for this. */
+@font-face {
+  font-family: "Ade";
+  src: url("https://fonts.cdnfonts.com/s/90835/Ade-Display.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-002F, U+003A-003F, U+0041-005A;
+}
+
+@theme inline static {
+  /* VPromise design system — palette (exact Figma variable values) */
+  --color-azul-marino: rgb(2, 0, 25);
+  --color-azul-indigo: rgb(36, 35, 75);
+  --color-negro: rgb(0, 0, 0);
+  --color-negro-claro: rgb(70, 73, 88);
+  --color-gris: rgb(70, 73, 88);
+  --color-gris-claro: rgb(137, 137, 137);
+  --color-blanco: rgb(255, 255, 255);
+  --color-morado: rgb(113, 101, 227);
+  --color-morado-2: rgb(156, 127, 255);
+  --color-lila: rgb(170, 176, 254);
+  --color-menta: rgb(130, 225, 255);
+  --color-rosa: rgb(236, 171, 255);
+  --color-rosa-palido: rgb(250, 228, 255);
+  --color-rojo-error: rgb(251, 99, 99);
+
+  /* Type roles — Figma "3. Tipografía": Principal = Ade, Secundaria = Poppins.
+     These are the only two families in the system.
+     Ade is uppercase-only with no usable numerals, so lowercase and digits
+     always fall through — Poppins is the fallback so they land on Secundaria
+     rather than on a serif that isn't in the system at all. */
+  --font-display:
+    "Ade", var(--font-poppins, "Poppins"), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body:
+    var(--font-poppins, "Poppins"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  --font-ui:
+    var(--font-poppins, "Poppins"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+
+  /* VPromise design system — pill radii */
+  --radius-input: 30px;
+  --radius-btn-lg: 60px;
+  --radius-btn: 40px;
+
+  /* Breakpoints from the real Figma artboards (page "Web"):
+     440 mobile · 834 tablet · 1194 tablet-horizontal · 1920 desktop reference.
+     Named so a layout can target the artboard it was actually drawn at. In rem
+     because Tailwind only sorts breakpoints that share a unit. */
+  --breakpoint-tablet: 52.125rem; /* 834px */
+  --breakpoint-desktop: 74.625rem; /* 1194px */
+
+  /* Type scale — verbatim from Figma "4. Jerarquía" (Tamaño / Interlineado).
+     Encabezado = Ade Display. Cuerpo + Botón = Poppins.
+     Each step carries its own line-height, so `text-encabezado-1` sets both. */
+  --text-encabezado-1: 96px;
+  --text-encabezado-1--line-height: 116px;
+  --text-encabezado-2: 80px;
+  --text-encabezado-2--line-height: 96px;
+  --text-encabezado-3: 64px;
+  --text-encabezado-3--line-height: 80px;
+  --text-encabezado-4: 48px;
+  --text-encabezado-4--line-height: 64px;
+  --text-encabezado-5: 40px;
+  --text-encabezado-5--line-height: 56px;
+
+  --text-cuerpo-1: 24px;
+  --text-cuerpo-1--line-height: 48px;
+  --text-cuerpo-2: 20px;
+  --text-cuerpo-2--line-height: 40px;
+  --text-cuerpo-3: 16px;
+  --text-cuerpo-3--line-height: 32px;
+  --text-cuerpo-4: 14px;
+  --text-cuerpo-4--line-height: 24px;
+  --text-cuerpo-5: 12px;
+  --text-cuerpo-5--line-height: 24px;
+
+  --text-boton-1: 24px;
+  --text-boton-1--line-height: 48px;
+  --text-boton-2: 20px;
+  --text-boton-2--line-height: 40px;
+  --text-boton-3: 16px;
+  --text-boton-3--line-height: 32px;
+}
+
+/* The signature gradient is a four-corner mesh: rosa top-left, morado-2
+   top-right, menta bottom-left, lila bottom-right. CSS has no mesh gradient, so
+   this is Figma's own fill (node 245:27) resampled to 16x8. Stretched back up it
+   is within 5/255 of the original on every pixel. Pair it with
+   background-size: 100% 100%, or use the vp-gradient class. */
+:root {
+  --vp-gradient: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAACXBIWXMAAAsTAAALEwEAmpwYAAABOUlEQVR42k3LW0vCYAAG4P3tLrKDXoyiwhMVOk2H89u+NreVh9KsjCysMEvRDmQhnSj6B71vVgTBc/soL+t8s/hh8kPwPcfHNG9X2YmwuYCqCjcEYwbpKSQC/KXcexwV+GzzVfLJ5L3OgcZ2nIdL2J5HQYURQmoayQCTUz/hosJeiVebvPV547BvsZNFK4FGHOUwnEUYKlKzf2GSSr3Bxh6bdbaqPC2z5eFIoqGjpqG4CnsZRgRrc9CC0MZtBoo4pX3CjWNWmqztc6eKWhHbNkp5eDpkFiIFfQWZGLIxZKJQ4n2u9Ji+pDinc0LvEP4u/DJcF7aEJSEk8gYMA8KEEFCCQ6p3DF8z0afepWjDOsJ6HbIE6cFyv5nO2KfljUGZGDHwQHXI6A2TA2a6yJ1BHMDcgun/hs//vgD9Oy3z6ppbQgAAAABJRU5ErkJggg==");
+}
+
+/* In a PDF the small image prints as visible squares, so print approximates it
+   with a gradient the browser draws itself. */
+@media print {
+  :root {
+    --vp-gradient: linear-gradient(
+      to top right,
+      var(--color-menta),
+      var(--color-rosa) 55%,
+      var(--color-morado-2)
+    );
+  }
+}

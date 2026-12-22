@@ -1,0 +1,37 @@
+{
+  "name": "@vpromise/ui",
+  "version": "0.1.0",
+  "description": "VPromise shared style: design tokens, component CSS and React components.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./theme.css": "./src/theme.css"
+  },
+  "files": ["dist", "src/*.css"],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "tsc"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "peerDependencies": {
+    "@types/react": ">=19",
+    "react": ">=19",
+    "tailwindcss": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "react": "^19.2.4",
+    "tailwindcss": "^4.2.4",
+    "typescript": "^5.9.3"
+  }
+}

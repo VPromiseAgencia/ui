@@ -1,0 +1,27 @@
+name: Release
+
+# Pushing a tag such as v0.2.0 builds the package and attaches it to a GitHub
+# release. Apps install that file by its URL.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag matches package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm pack
+      - run: gh release create "$GITHUB_REF_NAME" ./*.tgz --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

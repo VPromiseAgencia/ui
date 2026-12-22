@@ -1,0 +1,51 @@
+# @vpromise/ui
+
+The shared VPromise style: colours, type scale, the signature gradient, and the base components, taken from the Figma page "Sistema de Diseño". Needs Tailwind CSS v4 and React 19.
+
+## Install
+
+Each version is a file on a [GitHub release](https://github.com/VPromiseAgencia/ui/releases). Install it by URL; no token is needed.
+
+```sh
+pnpm add https://github.com/VPromiseAgencia/ui/releases/download/v0.1.0/vpromise-ui-0.1.0.tgz
+npm install https://github.com/VPromiseAgencia/ui/releases/download/v0.1.0/vpromise-ui-0.1.0.tgz
+```
+
+To update an app, run the same command with the new version.
+
+Apps that use pnpm need `"packageManager": "pnpm@10.34.10"` or newer in `package.json`. Older versions such as 10.11.1 leave the file's checksum out of the lockfile, and newer ones then refuse to install it.
+
+## Use
+
+Import the CSS after Tailwind, in the app's global stylesheet:
+
+```css
+@import "tailwindcss";
+@import "@vpromise/ui/styles.css";
+```
+
+`styles.css` adds Tailwind tokens (`bg-azul-marino`, `text-cuerpo-2`, `font-display`, `tablet:`…) and the `vp-*` classes. It does not restyle anything until you use them. `@vpromise/ui/theme.css` has the tokens alone.
+
+Load Poppins (400 and 600) with `next/font` and set its `variable` to `--font-poppins` on `<html>`. Ade, the display font, loads by itself.
+
+```tsx
+import { Button, Input } from "@vpromise/ui";
+
+<Input aria-label="Nombre" placeholder="Escribe tu nombre" />
+<Button>Enviar</Button>
+<Link href="/talentos" className="vp-btn vp-btn--sm vp-btn--outline">Ver más</Link>
+```
+
+- **Components:** `Button`, `IconButton`, `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`.
+- **Light sections:** components expect a dark background. Add `vp-light` to a white section to switch the ones inside it.
+- **Ade is capitals only:** set `uppercase` on `font-display` text.
+- **`tailwind-merge`:** it reads `text-cuerpo-2` as a colour and drops it next to one such as `text-blanco`. Register the sizes with `extendTailwindMerge` in apps that merge classes.
+
+## Change it
+
+1. Edit `src/`. To try it in an app before releasing, run `pnpm pack` and install the resulting `.tgz` there by path.
+2. Raise `version` in `package.json` and merge to `main`.
+3. Tag that commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The release builds itself.
+4. Update each app to the new URL.
+
+Never replace the file on an existing release: apps record its checksum, so their installs would fail.
