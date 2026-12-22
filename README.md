@@ -38,8 +38,10 @@ import { Button, Input } from "@vpromise/ui";
 <Link href="/talentos" className="vp-btn vp-btn--sm vp-btn--outline">Ver más</Link>
 ```
 
-- **Components:** `Button`, `IconButton`, `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`.
+- **Components:** `Button`, `IconButton`, `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`, `Logo`, `Loader`.
 - **Light sections:** components expect a dark background. Add `vp-light` to a white section to switch the ones inside it.
+- **Logo:** `<Logo />` is for dark backgrounds. On white use `<Logo variant="mono" />` inside `vp-light`, which turns it black. Size it with a height class: `className="h-32"`.
+- **Loader:** `<Loader className="fixed inset-0" />` covers the screen and loops. Pass `progress={40}` to show real progress. It needs no JavaScript, so it works in a Next.js `loading.tsx`.
 - **Ade is capitals only:** set `uppercase` on `font-display` text.
 - **`tailwind-merge`:** it reads `text-cuerpo-2` as a colour and drops it next to one such as `text-blanco`. Register the sizes with `extendTailwindMerge` in apps that merge classes.
 

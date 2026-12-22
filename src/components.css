@@ -5,6 +5,14 @@
    Unlayered rules beat every layered rule, which would make `print:hidden` and
    any responsive variant lose to `.vp-btn`'s own `display`. */
 
+/* The loader's progress, 0 to 100. Registered so CSS can animate it: the stars,
+   the bar and the text are all worked out from this one number. */
+@property --vp-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer components {
   /* Surface: dark is the default, as in Figma's "Escala Dark". Put `vp-light` on
      any white section to switch the components inside it to "Escala Light". */
@@ -397,6 +405,172 @@
   .vp-radio:focus-visible {
     outline: 2px solid var(--color-morado-2);
     outline-offset: 2px;
+  }
+
+  /* ── Logo ───────────────────────────────────────────────────────────── */
+  .vp-logo {
+    height: 64px;
+    width: auto;
+    flex-shrink: 0;
+    color: var(--vp-ink);
+  }
+
+  /* ── Loader ─────────────────────────────────────────────────────────── */
+  /* From the Figma file "Carga animada con estrellas". It fills its parent and
+     brings its own dark background. The photo is embedded small because the
+     90% overlay hides nearly all of it. */
+  .vp-loader {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 32px;
+    overflow: hidden;
+    user-select: none;
+    forced-color-adjust: none;
+    background:
+      radial-gradient(
+        circle at calc(-6% + 160px) calc(18% + 160px),
+        rgb(155 127 254 / 0.14),
+        transparent 170px
+      ),
+      radial-gradient(
+        circle at calc(106% - 130px) calc(78% - 130px),
+        rgb(236 171 255 / 0.1),
+        transparent 140px
+      ),
+      radial-gradient(
+        circle at calc(20% + 110px) calc(90% - 110px),
+        rgb(130 225 255 / 0.08),
+        transparent 120px
+      ),
+      linear-gradient(rgb(14 6 38 / 0.9) 0 0),
+      url("data:image/webp;base64,UklGRkQNAABXRUJQVlA4IDgNAADQvgCdASrAAw8CPyWSvlq/u64lohVJa/AkiWlu++gVpn/kRM/+iJcGUTqjHFasJ//56L22M2Pcy59+epv3JuVUpUNMCGS9YftUhrtY3esbvWN3rtUsskUBHgbBq8zy0tLC85urqXKfjYYE7ICdibfyyXhz9eOq+Tpt6Nyk4U86uNIV5DRA8EaVW8Jj6x2jOfHxx2mRgLkceS36R/hhEWaH0+nw6dhdIxUWMMY7QmJuIP0KBYOFO2XbjjtCvEFGqNWvHrBlXBgRpSy8EG3+2YDzEIJFcmLEmtNWgOS0nQMzWdMPgP9tsVJCcgS9lzHAsqwOND1/fEChpCEm66XuROg0wc7fXYHWNBHEBczLZjd8qbbygesvHwjr4J2QGUY35UJkjqL9C6IJaBVRyHaTbSq50+1XeIRsyAAEpxYYOwY+VXzII2JFNrJzaSJxSIwW7YjY6aQBUODs05etkRqj8IJMdsV01gxD8zkJEk8ga3NeEJgAELXLm3wKs9yl12S5wVVw6ZARTh0++qrHtZrEAhgJTwAGVqxFzDwX48LH+GY0gTpb+0WXqkpuQ9CKT0KAel/dV5ZLA2N8OiD1pKixQpUr9f68Wkr6qwaTDx+atOWzWCOQ4buErDUle/FZIyf6I+LB3hejMp9A39R+VVac3+pEIZgURUWVZZkDNvlf3whgTwruTUAofeHnvU4bU5PfH1omKJ1/RnwZkjgzCysApbfpgp1J2eh2oTM88HGw7+mnga2I1t5OqLLqXrF0cRSE/xFntd3igpw7sgJoTUQ2GBOxGK5iwgWWPPxVhF8DN/NzAKFQivlys+0oi4IMK+wsbDAnUkOO8HHeDchOKRIilrtKAjNPkww2sOit55RACXxulPsLGwwKIbstUgTsgKTlgmgwvLSrbTTRmRm+EIvpsR1spmeky6/Fioe1jd+Jk2GCnQE7IEGUbN3qhxepj+QoC4b3N4yrNwh23F6xu9Y2FB6xUKdOm3EZiAEg2F46oeySYSgoIHVD/dZjaCQ8bnQWNhgMmNUImwwJ2QE7E+EEbS5nd9JqcjYIvcwixRKNSwGjd7n+hx3gnKLq8Gr56J04pIEG0J7dUuDeCdc9khF2/OFND/YDUkAycKah/XY73BCs3l9yFAnfxnqg2UgwHA2NBh04w68kLnbeWNhTKy8CQTilBwoE7xFKOZy9UOMIxEljSE7eqfe0erQ2GBMx9aZ6cUkBOyAnY+UvR3glYfnaZ9tJi2E1JOU8eDnoPBOpWST1L4v7R6IdOyAmPQTah4BAmtkZ1QW/2l+enevk0nbEPL/5XmGxAnYxI8Po7ZATsTtfYsUAzSH6LrF4TEbbaRAnS+tQ0XNZ/nBTLEhWsP5oMCfEAqkCdkBMEfSXn+T9rSWHDBh4oqELrUfKB5mQkeX+4DDIIBAIRMJBWje3lsG9Y3etg3rG73TeOmQdwkj80c/CSLrqeyS83ZBQJuXgN1Blnjex6d/yWTsgN1+SO8HGeppzUXRx2jf7jYd2yKbdRRlUrmjUM5Hb7hdMRplTvdnY7tY3esgssEp2QC2cfv2G6xW6QCFFrdV0y7y3hevNhRGHVOyFMunNryvtBKkOi3d5UrSKrrH2NcIeVpjxkE8cUQIvkLCyrBx+FcTgaJXpHc6h6IALEnc9h7t0HtZOfhb6/Qu3EJi8PgFpTc2HUKzMMMQLpuQBVX9coUC4twRo8XT1yJMgoky9OeDx59u8HHeCQhzv0mZ1VPvu0q1PWnLo9dItRWbS3949XGfOm09eGqPoDAfdSMalVkDkOyIfpkjzDKnA9TJsamjJDEF/0msWKvPOZkiDAxEbaRp7Hjsc7eCQPobjJke2QwrVV6FsUBUDgqev9K+IMSJqkPY5NWwsIovy1QLlYS5xaOIHJZ9arfef+/FxWudmACv0CfWan6Ac8wMc2sjt57EEPe5tCxqh2lNGlsCox+AQnMmSQ0ZrnKwkrJdm5EI9Q9rGrR/+G9RgqkhSqJVj9tr1o26nIYMHmvbbfTlMpwAZOrk8oPvEsBLLeHRIj7+LJIoY2ZdjmqxCoAD+9MtgrFIlkoK5w/osrbsFjeX6g4h8PwDFXCP9Ie0iAE4O3lR444XFeaf7GyRW1JIvJwdoJYYgaJJvJ21syRpz4Y/xKl4TKlha/SDs6lH+iN/deLC5tJJM0b/8UnXWb9jJuybHKzw78YOUTstwo3DP2Pi7xXKTf1tl/J88GFDEf7bJq1j9s06mNN5qMN1Dh7XLCYBiWoYDMpjRpdiRIwKu6iBvx/9LaNkkba5k8EQQx56ZIbTZvKwCcs8/Ly65/DTzygr6JDNt1WtiylsQm3FFowpSX1NqdatK698Sy0ATzFIzDuS+1m6P3omQsqRn+jiBxsxBS9JCwxz1g4hhACqN5cKJJpco7tYnxBYX3q3pYzCvOIv11CyMrXQa+2gqNBjnILY576/blR6OnMzePbyU4S7Xzoddj//eFxNlShIJnYMtKDywciedCTAGQWyCazQ6C0yegZn4bUZpLiMpawSxUtQs17hdmwCsEeg3zeNstAadvTTht8btNUAMMwe0X9vDfvF6dySlfhe20daKTVvnudWoTYRCCYtzxYCFUKmIbnm+6fh+0d1T7CULQrHGMZyCBXoadIrE/HfP7pmsVHjvMntbrYV5uWADpY4WOU6AUsIX1PFDVasBHQKYDq74BsF4q+fHQZwYtYG73sJ/Dalb7t6vu+rTMj+FKDX9sO2NJ+Gxh8T7CkwH2gPf2lAXcL/wAEGUFHBZbj0lcYaETFifbVaRqKRZSKq3e9mr1ejmhv/0s6V4VHlI41OCCLgUkMtewq99QCg94RzerTXLw5D1j0tOCFUM3e2AAnJYKMBtew0sod+JAFzV3oz7YN6fmQuv7M1XVFLmRXEg5GaQZGpOa5Hmi+vJI75noCsHIMEGPGvEnZ1f4+CarsROFxb8JI+fQugW6lLGN23+TqE+QwxqdpAQawOqiWiTfk8Lg79JiTedgHy8OFixpPylpmSzEa6QYMFGVcmesQrHu6QDDhZgI6sEvsOqkcgxDHgzPb6Xnc2RcIZsIAAABjAPKZZA7uSKuTUMu/QAAAAAAQPrDwdXoIJuEAAYAAUkY3h8soax15oNsQhmHoTYZV4PMMQAAAAZRkByENz9aGOPg8dOb1ZHaGpVKAAAAjwgEF2D+MarEkVoHTX65XM2AH5AAIAb7AiyC6ujYqw9at5io/6jzv7qom6oqAES2egAlYgRXWUxcPuqW+J71i0fX8yIWXcOvwB5EDDtgLYxGAbCB9ElDY7W5bPBTP86LPphf1S5Ys+X+iETLsvsspLYA06MsTmsMUC8PpaG3ZWEBExIoLQovUb2VJKikVUHlXVQApqsUyTsEGGuoy7qnJCbrchS62PYSvjQ/L610F3EVt1YtEw5L9bCRXrum7zkQzYtJXsfcxjwARhIftTdXLn67KUprOgKyFrKJBQjsWpVdTx1k6SmRtPUWEq+WRnaTmQbIxFmWfKo0jJFqiAT0MWgNoJ3z24/WtMpRgpDtLvwRTjEmzJTbOwOpPt/3RMYeop/vC+RHT82r5d78b0ph1p4btpjGpLDuzDv3/PjUc+vzfyqHvf+ZTFNgrEojeCZuQw25xdkWPmaQ0FboN9DhniC7tIy8ra5bMnQvyMu7jfKhDKP66kc+GDzNFUmXRwtrVi+ijL8kyL27OZ5XX/URaDiSMVxMDQczNg1kkvfrGtLBM/DmysrBU2VGiaNPmEuEXUs3zayUWtCElkLGavbEtjJKjXJzyjyk5YFWr5YAAVO8Hxst/Be0scET4/6DPhGUmGbKgNQj8nFoxYJS35e/cTJsA84jN2QHCPv297tvB+RnlYz05BSbquo5wXt/1tv44q0rv3qF73ZtlSxMe8KNgQbr+y6a/pJuZgUF3Hx4o9JrwxYQZ/7A7V2SC62EiU8RuQ2OIXYtO6J7b0mGymg3e69YHbAwCca9dv4Zd60igpCYtWAfNOBSv5dzpmaYOfDm5vSO5lNIAnKSQm17F5m9rlCvMMxfjluBpTNobNnYyzpYUYehI5reAIfJG1X4McT2IWDeaT9vMe1nqhgSI7gUTmbRFHYU8BF405L104t8TLERKucO8Tu7LGzLn0sg4N9weT4e4tLQO+edXIKIAGEEoXGQwSBg3plvZJmgv5BECIdd0QQUQtWemuL8QcrJylOPItFk111eRt+tpPjBvAhFG9fnfh4qSU/dV2hxR/qJLU6LcQS5TReSg0x3YODewNtoe7pKPFyMYm1/xEX+Q8iAOh+AmiTek4Y9v0IfmI8p2O5f3e0NLKzWqIlPawp+6KGoPdg0c9Es1hnbr0nNeuefZzxwu6+3TK1NZeO3WO5F3U/OLUdFjOfwQS1cNtBbvRss6y5S5E23Z8IeX+KcCR7XAW4jCjySalLJLHw4RtXSOfGtkugJEqIcm+PpLGhliuoIbWWgbp5yNQ/Now0XSw4zRpXWTcnu063EYXW1L2XtVzhOtAH5GwOGI1qQTZH7MegAAA=") center / cover no-repeat rgb(14 6 38);
+    transition: --vp-progress 0.5s ease-out;
+  }
+  /* With no `progress`: fill over 7.8s, hold 2.8s, repeat. */
+  .vp-loader--auto {
+    animation: vp-loader-progress 10.6s infinite;
+  }
+  @keyframes vp-loader-progress {
+    0% {
+      --vp-progress: 0;
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    36.8% {
+      --vp-progress: 50;
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    73.6%,
+    100% {
+      --vp-progress: 100;
+    }
+  }
+
+  .vp-loader__dot {
+    position: absolute;
+    border-radius: 50%;
+    animation: vp-loader-twinkle ease-in-out infinite alternate;
+  }
+  @keyframes vp-loader-twinkle {
+    from {
+      opacity: 0.03;
+    }
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .vp-loader__stars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 4vw, 28px);
+    height: 96px;
+    margin-bottom: 22px;
+  }
+  .vp-loader__star {
+    animation: vp-loader-float ease-in-out infinite alternate;
+  }
+  /* --lit goes from 0 to 1 over the 9 points of progress before --at. */
+  .vp-loader__star svg {
+    --lit: clamp(0, (var(--vp-progress) - var(--at)) / 9 + 1, 1);
+    display: block;
+    overflow: visible;
+    fill: color-mix(in srgb, var(--star) calc(var(--lit) * 100%), rgb(155 127 254 / 0.09));
+    filter: drop-shadow(0 0 calc(var(--lit) * 16px) var(--glow))
+      drop-shadow(0 0 calc(var(--lit) * 7px) rgb(255 255 255 / calc(var(--lit) * 0.5)));
+    animation: vp-loader-spin linear infinite;
+  }
+  @keyframes vp-loader-float {
+    to {
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes vp-loader-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .vp-loader__bar {
+    width: min(256px, 100%);
+    height: 1.5px;
+    margin-bottom: 16px;
+    border-radius: 1px;
+    background: rgb(155 127 254 / 0.18);
+  }
+  /* Purple at first; the full gradient fades in over it from 60 to 70. */
+  .vp-loader__bar::before {
+    content: "";
+    display: block;
+    width: calc(var(--vp-progress) * 1%);
+    height: 100%;
+    border-radius: inherit;
+    --full: calc(clamp(0, (var(--vp-progress) - 60) / 10, 1) * 100%);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-morado-2) var(--full), #6a50cc),
+      color-mix(in srgb, var(--color-rosa) var(--full), #8f73ee) 33%,
+      color-mix(in srgb, var(--color-lila) var(--full), #a688fe) 66%,
+      color-mix(in srgb, var(--color-menta) var(--full), #c4a2ff)
+    );
+    box-shadow: 0 0 10px
+      rgb(170 176 254 / calc(clamp(0, (var(--vp-progress) - 55) / 45, 1) * 0.85));
+  }
+
+  /* The texts share one spot. Each shows from --from to --to, and cross-fades
+     over the last point, so a whole number always shows exactly one. */
+  .vp-loader__status {
+    display: grid;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 24px;
+    letter-spacing: 0.28em;
+    text-align: center;
+    text-transform: uppercase;
+    color: rgb(196 162 255 / 0.75);
+  }
+  .vp-loader__status span {
+    grid-area: 1 / 1;
+    opacity: calc(
+      clamp(0, var(--vp-progress) - var(--from) + 1, 1) * clamp(0, var(--to) - var(--vp-progress), 1)
+    );
+  }
+
+  /* Keep the progress itself, drop the constant movement. */
+  @media (prefers-reduced-motion: reduce) {
+    .vp-loader__dot,
+    .vp-loader__star,
+    .vp-loader__star svg {
+      animation: none;
+    }
+    .vp-loader__dot {
+      opacity: 0.2;
+    }
   }
 
   /* Windows contrast themes remove shadows, which draw every edge above. */
