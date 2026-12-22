@@ -2,6 +2,8 @@
 
 The shared VPromise style: colours, type scale, the signature gradient, and the base components, taken from the Figma page "Sistema de Diseño". Needs Tailwind CSS v4 and React 19.
 
+See every colour, text size and component in the [Storybook](https://vpromiseagencia.github.io/ui/).
+
 ## Install
 
 Each version is a file on a [GitHub release](https://github.com/VPromiseAgencia/ui/releases). Install it by URL; no token is needed.
@@ -43,8 +45,8 @@ import { Button, Input } from "@vpromise/ui";
 
 ## Change it
 
-1. Edit `src/`. To try it in an app before releasing, run `pnpm pack` and install the resulting `.tgz` there by path.
-2. Raise `version` in `package.json` and merge to `main`.
+1. Edit `src/`, with `pnpm storybook` open at http://localhost:6006 to see the result. A new component needs a story in `stories/`. To try the package in an app before releasing, run `pnpm pack` and install the resulting `.tgz` there by path.
+2. Raise `version` in `package.json` and merge to `main`. That also updates the public Storybook.
 3. Tag that commit and push the tag: `git tag v0.2.0 && git push origin v0.2.0`. The release builds itself.
 4. Update each app to the new URL.
 
