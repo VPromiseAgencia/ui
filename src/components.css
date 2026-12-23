@@ -54,7 +54,10 @@
     cursor: pointer;
     transition: color 0.2s;
   }
-  /* ::before is the 2px gradient stroke, ::after the hover fill. */
+  /* ::before is the 2px gradient stroke, ::after the hover fill.
+     The stroke is a real border because browsers round borders to whole screen
+     pixels. With padding, screens at 125% or 175% drew one side thicker than
+     the other, and which one changed as the button moved. */
   .vp-btn::before,
   .vp-btn::after {
     content: "";
@@ -65,10 +68,13 @@
     background: var(--vp-gradient) center / 100% 100% no-repeat;
   }
   .vp-btn::before {
-    padding: 2px;
+    border: 2px solid transparent;
+    background-origin: border-box;
+    /* no-clip: the background already has rounded edges. Clipping the mask too
+       would fade them twice and make the curves look jagged. */
     mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
+      linear-gradient(#000 0 0) padding-box exclude,
+      linear-gradient(#000 0 0) no-clip;
   }
   .vp-btn::after {
     opacity: 0;
@@ -178,10 +184,10 @@
     .vp-btn--outline:disabled::before {
       background: none;
       mask: none;
-      box-shadow: inset 0 0 0 2px var(--color-morado-2);
+      border-color: var(--color-morado-2);
     }
     .vp-btn--outline:disabled::before {
-      box-shadow: inset 0 0 0 2px var(--vp-btn-off-line);
+      border-color: var(--vp-btn-off-line);
     }
   }
 
@@ -578,6 +584,10 @@
     .vp-btn,
     .vp-field {
       border: 2px solid;
+    }
+    /* The button has the border above, so the stroke would double it. */
+    .vp-btn::before {
+      display: none;
     }
     .vp-field:focus-visible {
       outline: 2px solid Highlight;
