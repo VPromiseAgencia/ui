@@ -419,6 +419,9 @@
     width: auto;
     flex-shrink: 0;
     color: var(--vp-ink);
+    /* Its own layer, so other artwork on the page cannot make its edges rough.
+       See the note in Logo.tsx. */
+    will-change: opacity;
   }
 
   /* ── Loader ─────────────────────────────────────────────────────────── */
