@@ -9,8 +9,8 @@ See every colour, text size and component in the [Storybook](https://vpromiseage
 Each version is a file on a [GitHub release](https://github.com/VPromiseAgencia/ui/releases). Install it by URL; no token is needed.
 
 ```sh
-pnpm add https://github.com/VPromiseAgencia/ui/releases/download/v0.2.1/vpromise-ui-0.2.1.tgz
-npm install https://github.com/VPromiseAgencia/ui/releases/download/v0.2.1/vpromise-ui-0.2.1.tgz
+pnpm add https://github.com/VPromiseAgencia/ui/releases/download/v0.2.2/vpromise-ui-0.2.2.tgz
+npm install https://github.com/VPromiseAgencia/ui/releases/download/v0.2.2/vpromise-ui-0.2.2.tgz
 ```
 
 To update an app, run the same command with the new version.
