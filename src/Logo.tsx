@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 import { cn } from "./cn.js";
 
 type Props = Omit<SVGProps<SVGSVGElement>, "children"> & {
@@ -8,6 +8,7 @@ type Props = Omit<SVGProps<SVGSVGElement>, "children"> & {
 
 /** 64px tall by default. Set a height class such as `h-32` to scale it. */
 export function Logo({ variant = "color", className, ...rest }: Props) {
+  const ringId = useId();
   return (
     <svg
       viewBox="0 0 62.15 69.35"
@@ -16,6 +17,15 @@ export function Logo({ variant = "color", className, ...rest }: Props) {
       className={cn("vp-logo", className)}
       {...rest}
     >
+      <mask id={ringId} maskUnits="userSpaceOnUse" {...RING_BOX}>
+        <circle cx="30.33" cy="44.295" r="17.945" fill="#fff" stroke="#fff" {...THIN} />
+        <circle cx="30.02" cy="44.024" r="17.535" fill="#000" stroke="#fff" {...THIN} />
+      </mask>
+      <rect
+        {...RING_BOX}
+        fill={variant === "mono" ? "currentColor" : "var(--color-blanco)"}
+        mask={`url(#${ringId})`}
+      />
       {SHAPES.map(([color, d, monoD = d], i) => {
         const ink = variant === "mono" ? "currentColor" : `var(--color-${color})`;
         return (
@@ -23,7 +33,7 @@ export function Logo({ variant = "color", className, ...rest }: Props) {
             key={d}
             fill={ink}
             d={variant === "mono" ? monoD : d}
-            {...(i < 4 && { stroke: ink, strokeWidth: 0.5, vectorEffect: "non-scaling-stroke" })}
+            {...(i < 4 && { stroke: ink, ...THIN })}
           />
         );
       })}
@@ -34,18 +44,26 @@ export function Logo({ variant = "color", className, ...rest }: Props) {
 /* Redrawn from the 4x PNGs of the brand kit, which has no vector file: straight
    lines and smooth curves fitted to the edges, not a pixel trace. */
 
-/* With graphics acceleration on, Chrome draws a layer with rough, stepped edges once it
-   holds several complex strokes, or complex shapes over about 64 units. So every shape is
-   under 64 units, only the first four have a stroke, and `.vp-logo` has its own layer. */
+/* With graphics acceleration on, Chrome can draw rough, stepped edges, worst on the thin ring:
+   - Its newer engine (Graphite) draws every <path> with only 4 samples per pixel, but a
+     <circle> smoothly. So the ring is a circle with a second, slightly offset one cut out
+     of it. Do not turn it back into a path.
+   - Its older engine (Ganesh) does it to a whole layer that holds several complex strokes,
+     or complex shapes over about 64 units. So every shape is under 64 units, only the first
+     four have a stroke, and `.vp-logo` has its own layer.
+   Check changes enlarged, in a Chrome that uses the graphics card. */
+const RING_BOX = { x: 8, y: 22, width: 45, height: 45 };
+
+/** Keeps shapes that taper to less than a pixel from breaking into dashes. Never scales. */
+const THIN = { strokeWidth: 0.5, vectorEffect: "non-scaling-stroke" } as const;
 
 /** Colour, path and, where it differs, the mono path. Back to front, overlapping so no seam shows.
-    The first four taper to less than a pixel and would break into dashes, so a thin
-    stroke that never scales keeps them whole. */
+    The first four get the `THIN` stroke. */
 const SHAPES: Array<[color: string, d: string, monoD?: string]> = [
-  // Ring and the line through it
+  // Line through the ring
   [
     "blanco",
-    "M9.6 24.858L48 61.672L48 61.956L9.6 25.142ZM48.288 44.3C48.302 47.45 47.484 50.554 45.91 53.29C44.334 56.024 42.06 58.292 39.324 59.86C36.588 61.43 33.488 62.242 30.34 62.23C27.192 62.218 24.108 61.38 21.386 59.808C18.664 58.236 16.4 55.982 14.816 53.262C13.23 50.544 12.382 47.454 12.368 44.3C12.352 41.146 13.17 38.036 14.748 35.298C16.326 32.56 18.606 30.29 21.346 28.722C24.086 27.154 27.19 26.344 30.34 26.36C33.49 26.378 36.572 27.22 39.292 28.796C42.01 30.372 44.27 32.628 45.85 35.346C47.43 38.064 48.274 41.15 48.288 44.3ZM47.534 44.3C47.592 41.282 46.876 38.282 45.418 35.596C43.96 32.908 41.81 30.63 39.164 29.016C36.518 27.404 33.47 26.516 30.34 26.47C27.21 26.424 24.112 27.222 21.382 28.782C18.65 30.344 16.386 32.612 14.826 35.344C13.268 38.074 12.47 41.17 12.508 44.3C12.546 47.43 13.42 50.484 15.024 53.142C16.626 55.802 18.902 57.972 21.596 59.446C24.29 60.918 27.308 61.644 30.34 61.578C33.372 61.512 36.316 60.66 38.9 59.126C41.484 57.594 43.624 55.432 45.136 52.842C46.646 50.252 47.476 47.318 47.534 44.3Z",
+    "M9.6 24.858L48 61.672L48 61.956L9.6 25.142Z",
   ],
   // Lower ribbon
   [
