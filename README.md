@@ -41,7 +41,7 @@ import { Button, Field, Input } from "@vpromise/ui";
 ```
 
 - **Components:** `Button`, `IconButton`, `Input`, `TextArea`, `Select`, `Checkbox`, `Radio`, `Field`, `Notice`, `Dialog`, `Logo`, `Star`, `StarRule`, `SocialIcon`, `SkipLink`, `Loader`.
-- **App screens:** Figma draws the controls for marketing pages. Add `vp-compact` to a form, a whole screen or one control to make them 44px tall with 16px text. To go denser, set `--vp-compact-height`, `--vp-compact-text` and `--vp-line-width`, but only under `@media (pointer: fine)`: fingers need 44px, and iOS zooms into fields with smaller text.
+- **App screens:** Figma draws the controls for marketing pages. Add `vp-compact` to a form, a whole screen or one control to make them 44px tall with 16px text. To go denser, set `--vp-compact-height` and `--vp-compact-text`, but only under `@media (pointer: fine)`: fingers need 44px, and iOS zooms into fields with smaller text. `--vp-line-width` thins the outline of the fields at rest.
 - **Menus:** `vp-nav-link` on a link or button draws the brand's line under it on hover, with `aria-current="page"` and with `aria-expanded="true"`.
 - **Light sections:** components expect a dark background. Add `vp-light` to a white section to switch the ones inside it.
 - **Logo:** `<Logo />` is for dark backgrounds. On white use `<Logo variant="mono" />` inside `vp-light`, which turns it black. Size it with a height class: `className="h-32"`.

@@ -43,7 +43,7 @@ export const Form = meta.story({
   ),
 });
 
-/** The height, the text size and the outline are variables, so an app can go denser. */
+/** The height, the text size and the fields' outline are variables, so an app can go denser. */
 export const Denser = meta.story({
   render: () => (
     <div className="vp-compact grid max-w-3xl items-center gap-4 [--vp-compact-height:40px] [--vp-compact-text:14px] [--vp-line-width:1px] sm:grid-cols-2">

@@ -47,7 +47,8 @@ export const Form = meta.story({
   },
 });
 
-/** `closeOnOutsideClick` suits one with nothing to lose. Set `--vp-dialog-width` to change its width. */
+/** `closeOnOutsideClick` suits one with nothing to lose, and `data-autofocus` leaves its button
+    ready for Enter. Set `--vp-dialog-width` to change its width. */
 export const Small = meta.story({
   args: {
     title: "¿Cerrar sesión?",
@@ -63,7 +64,7 @@ export const Small = meta.story({
         <Dialog {...args} open={open} onClose={close}>
           <p>Tendrás que volver a entrar en este dispositivo.</p>
           <div className="mt-6 flex justify-end">
-            <Button variant="primary" onClick={close}>
+            <Button variant="primary" data-autofocus onClick={close}>
               Salir
             </Button>
           </div>

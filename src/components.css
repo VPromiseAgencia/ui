@@ -258,13 +258,14 @@
     color: var(--color-gris-claro);
     opacity: 1;
   }
-  /* Extension: Figma draws no focus state. */
+  /* Extension: Figma draws no focus state. This ring and the error's are 2px even
+     where --vp-line-width is thinner, to stand out from the fields at rest. */
   .vp-field:focus-visible {
     box-shadow: inset 0 0 0 2px var(--color-morado-2);
   }
   .vp-field:disabled {
     color: var(--color-gris-claro);
-    box-shadow: inset 0 0 0 2px var(--color-gris-claro);
+    box-shadow: inset 0 0 0 var(--vp-line-width) var(--color-gris-claro);
     opacity: 1;
     cursor: not-allowed;
   }

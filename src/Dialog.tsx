@@ -5,10 +5,11 @@ import { cn } from "./cn.js";
 
 type Props = Omit<
   DialogHTMLAttributes<HTMLDialogElement>,
-  "open" | "onClose" | "onClick" | "onPointerDown" | "title"
+  "open" | "onCancel" | "onClose" | "onClick" | "onPointerDown" | "onPointerUp" | "title"
 > & {
   open: boolean;
-  /** The person closed it. Set `open` to false here. */
+  /** Runs on ×, on Escape and, if allowed, on a click outside. The dialog stays until you set
+      `open` to false, so you can ask first. */
   onClose: () => void;
   /** Its heading, which also names it for screen readers. */
   title: ReactNode;
@@ -19,7 +20,10 @@ type Props = Omit<
 };
 
 /** A window over the page. Its contents stay mounted while it is closed, so a form keeps what was
-    typed. To start afresh each time, render it only while it is open. */
+    typed. To start afresh each time, render it only while it is open.
+
+    With a mouse, it opens in the first field. To open on another field or on a button, give that
+    one `data-autofocus`: React's `autoFocus` does nothing inside a dialog that is still closed. */
 export function Dialog({
   open,
   onClose,
@@ -31,7 +35,8 @@ export function Dialog({
   ...rest
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const pressedOutside = useRef(false);
+  const focusedBefore = useRef<HTMLElement>(null);
+  const clickedOutside = useRef(false);
   const titleId = useId();
 
   // close() gives the focus back to what opened the dialog, but only while the dialog is still in
@@ -41,7 +46,11 @@ export function Dialog({
     if (!open || !dialog) return;
     dialog.showModal();
     // Ready to type. Not on a phone, where the keyboard would cover the form before it is read.
-    if (matchMedia("(pointer: fine)").matches) focusFirstField(dialog);
+    if (
+      !focusFirst(dialog, "[autofocus], [data-autofocus]") &&
+      matchMedia("(pointer: fine)").matches
+    )
+      focusFirst(dialog, "input, select, textarea");
     return () => dialog.close();
   }, [open]);
 
@@ -50,17 +59,34 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       className={cn("vp-dialog", className)}
-      // For Escape, which closes it without asking. It also runs after `open` turns false, and when
-      // a dialog inside this one closes, because React passes that event up. Neither of them counts.
-      onClose={() => {
-        if (open && !ref.current?.open) onClose();
+      // Escape. The next two check the target because these events also arrive from a dialog inside
+      // this one, and from a file picker that was closed without choosing.
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
+        focusedBefore.current = document.activeElement as HTMLElement | null;
+        if (!event.cancelable) return;
+        event.preventDefault();
+        onClose();
       }}
-      // Selecting text can start inside and end outside, which must not count as a click there.
+      // Chrome does not always ask: a second Escape in a row just closes it. Only `open` decides,
+      // so put it back as it was, and then ask. After our own close(), either `open` is false or it
+      // has been opened again.
+      onClose={(event) => {
+        const dialog = event.currentTarget;
+        if (event.target !== dialog || !open || dialog.open) return;
+        dialog.showModal();
+        focusedBefore.current?.focus();
+        onClose();
+      }}
+      // Selecting text can start or end outside. Only doing both there counts as a click.
       onPointerDown={(event) => {
-        pressedOutside.current = event.target === event.currentTarget;
+        clickedOutside.current = event.target === event.currentTarget;
+      }}
+      onPointerUp={(event) => {
+        if (event.target !== event.currentTarget) clickedOutside.current = false;
       }}
       onClick={(event) => {
-        if (closeOnOutsideClick && pressedOutside.current && event.target === event.currentTarget)
+        if (closeOnOutsideClick && clickedOutside.current && event.target === event.currentTarget)
           onClose();
       }}
       {...rest}
@@ -88,9 +114,10 @@ export function Dialog({
 }
 
 /** Tries each in turn, because a hidden or disabled one cannot take the focus. */
-function focusFirstField(dialog: HTMLDialogElement) {
-  for (const field of dialog.querySelectorAll<HTMLElement>("input, select, textarea")) {
-    field.focus();
-    if (document.activeElement === field) return;
+function focusFirst(dialog: HTMLDialogElement, selector: string) {
+  for (const element of dialog.querySelectorAll<HTMLElement>(selector)) {
+    element.focus();
+    if (document.activeElement === element) return true;
   }
+  return false;
 }
