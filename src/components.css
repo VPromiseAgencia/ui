@@ -573,9 +573,10 @@
     overflow: hidden;
     background: rgb(2 0 25 / 0.75);
   }
-  /* The padding is in here so that a click on .vp-dialog itself can only have
-     landed outside. */
+  /* The padding is in here, and it fills a dialog that an app makes taller, so
+     that a click on .vp-dialog itself can only have landed outside. */
   .vp-dialog__body {
+    flex-grow: 1;
     overflow-y: auto;
     padding: 24px;
   }

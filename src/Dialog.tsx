@@ -5,7 +5,14 @@ import { cn } from "./cn.js";
 
 type Props = Omit<
   DialogHTMLAttributes<HTMLDialogElement>,
-  "open" | "onCancel" | "onClose" | "onClick" | "onPointerDown" | "onPointerUp" | "title"
+  | "open"
+  | "onCancel"
+  | "onClose"
+  | "onClick"
+  | "onFocus"
+  | "onPointerDown"
+  | "onPointerUp"
+  | "title"
 > & {
   open: boolean;
   /** Runs on ×, on Escape and, if allowed, on a click outside. The dialog stays until you set
@@ -35,7 +42,10 @@ export function Dialog({
   ...rest
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const focusedBefore = useRef<HTMLElement>(null);
+  // Not the same as `open`: React also closes it, with the cleanup below, while that part of the
+  // page is hidden or something in it is loading.
+  const shown = useRef(false);
+  const focused = useRef<HTMLElement>(null);
   const clickedOutside = useRef(false);
   const titleId = useId();
 
@@ -45,13 +55,16 @@ export function Dialog({
     const dialog = ref.current;
     if (!open || !dialog) return;
     dialog.showModal();
+    shown.current = true;
+    // React writes `data-autofocus={false}` into the page as "false".
+    const chosen = '[autofocus], [data-autofocus]:not([data-autofocus="false"])';
     // Ready to type. Not on a phone, where the keyboard would cover the form before it is read.
-    if (
-      !focusFirst(dialog, "[autofocus], [data-autofocus]") &&
-      matchMedia("(pointer: fine)").matches
-    )
+    if (!focusFirst(dialog, chosen) && matchMedia("(pointer: fine)").matches)
       focusFirst(dialog, "input, select, textarea");
-    return () => dialog.close();
+    return () => {
+      shown.current = false;
+      dialog.close();
+    };
   }, [open]);
 
   return (
@@ -59,23 +72,25 @@ export function Dialog({
       ref={ref}
       aria-labelledby={titleId}
       className={cn("vp-dialog", className)}
+      onFocus={(event) => {
+        focused.current = event.target;
+      }}
       // Escape. The next two check the target because these events also arrive from a dialog inside
       // this one, and from a file picker that was closed without choosing.
       onCancel={(event) => {
-        if (event.target !== event.currentTarget) return;
-        focusedBefore.current = document.activeElement as HTMLElement | null;
-        if (!event.cancelable) return;
+        if (event.target !== event.currentTarget || !event.cancelable) return;
         event.preventDefault();
         onClose();
       }}
       // Chrome does not always ask: a second Escape in a row just closes it. Only `open` decides,
-      // so put it back as it was, and then ask. After our own close(), either `open` is false or it
-      // has been opened again.
+      // so put it back as it was, and then ask. Our own close() also ends up here, a moment later,
+      // when the dialog can already be open again.
       onClose={(event) => {
         const dialog = event.currentTarget;
-        if (event.target !== dialog || !open || dialog.open) return;
+        if (event.target !== dialog || !shown.current || dialog.open) return;
+        const before = focused.current;
         dialog.showModal();
-        focusedBefore.current?.focus();
+        before?.focus();
         onClose();
       }}
       // Selecting text can start or end outside. Only doing both there counts as a click.
