@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cn } from "./cn.js";
+import { STAR_PATH } from "./Star.js";
 
 type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Real progress, 0 to 100. Leave it out and the animation plays on a loop. */
@@ -43,7 +44,7 @@ export function Loader({ progress, className, style, ...rest }: Props) {
                 },
               )}
             >
-              <path d="M33.5 66 39.48 38.89 67 33 39.48 27.11 33.5 0 27.52 27.11 0 33 27.52 38.89Z" />
+              <path d={STAR_PATH} />
             </svg>
           </div>
         ))}
