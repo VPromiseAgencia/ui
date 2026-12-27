@@ -18,7 +18,11 @@
      any white section to switch the components inside it to "Escala Light". */
   :root {
     --vp-ink: var(--color-blanco);
+    --vp-soft-ink: var(--color-lila);
+    --vp-error-ink: var(--color-rojo-error);
+    --vp-surface: var(--color-azul-indigo);
     --vp-line: var(--color-blanco);
+    --vp-line-width: 2px;
     --vp-btn-ink: var(--color-rosa-palido);
     --vp-btn-off-ink: var(--color-gris-claro);
     --vp-btn-off-line: var(--color-blanco);
@@ -26,6 +30,10 @@
   }
   .vp-light {
     --vp-ink: var(--color-negro);
+    --vp-soft-ink: var(--color-gris);
+    /* Extension: rojo-error is too pale to read as text on white. */
+    --vp-error-ink: #c02f36;
+    --vp-surface: var(--color-blanco);
     --vp-line: var(--color-negro);
     --vp-btn-ink: var(--color-azul-indigo);
     --vp-btn-off-ink: var(--color-gris);
@@ -239,7 +247,7 @@
     background: transparent;
     border: 0;
     border-radius: 30px;
-    box-shadow: inset 0 0 0 2px var(--vp-line);
+    box-shadow: inset 0 0 0 var(--vp-line-width) var(--vp-line);
     outline: none;
     color-scheme: dark;
   }
@@ -250,13 +258,14 @@
     color: var(--color-gris-claro);
     opacity: 1;
   }
-  /* Extension: Figma draws no focus state. */
+  /* Extension: Figma draws no focus state. This ring and the error's are 2px even
+     where --vp-line-width is thinner, to stand out from the fields at rest. */
   .vp-field:focus-visible {
     box-shadow: inset 0 0 0 2px var(--color-morado-2);
   }
   .vp-field:disabled {
     color: var(--color-gris-claro);
-    box-shadow: inset 0 0 0 2px var(--color-gris-claro);
+    box-shadow: inset 0 0 0 var(--vp-line-width) var(--color-gris-claro);
     opacity: 1;
     cursor: not-allowed;
   }
@@ -413,6 +422,254 @@
     outline-offset: 2px;
   }
 
+  /* ── Label, help text and notice ────────────────────────────────────── */
+  /* Extension: Figma draws none of the three. */
+  .vp-label,
+  .vp-help,
+  .vp-notice {
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  /* Holds the control, with its name in a <span> above it. */
+  .vp-label {
+    display: grid;
+    /* Not `auto`: a select with long options would stretch it. */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+  }
+  .vp-label > span:first-child,
+  .vp-help {
+    color: var(--vp-soft-ink);
+  }
+  .vp-help--error {
+    color: var(--vp-error-ink);
+  }
+
+  /* A tint, so it shows on the page, on a card and in a dialog alike. */
+  .vp-notice {
+    --vp-tone: var(--color-lila);
+    padding: 1em 1.25em;
+    overflow-wrap: anywhere;
+    color: var(--vp-ink);
+    background: color-mix(in srgb, var(--vp-tone) 20%, transparent);
+    border: 1px solid transparent;
+    border-radius: 24px;
+  }
+  .vp-notice--ok,
+  .vp-notice--error {
+    border-color: var(--vp-tone);
+  }
+  .vp-notice--ok {
+    --vp-tone: var(--color-menta);
+  }
+  .vp-notice--error {
+    --vp-tone: var(--color-rojo-error);
+  }
+
+  /* ── Compact ────────────────────────────────────────────────────────── */
+  /* Extension: Figma draws the controls for marketing pages. `vp-compact` on a
+     form, a whole screen or a single control gives them a working size. Every
+     other measure follows from the height and the text size, so an app that
+     needs them denser sets those two. Only for a mouse, though: a finger needs
+     44px, and iOS zooms the page into a field with text under 16px. */
+  :root {
+    --vp-compact-height: 44px;
+    --vp-compact-text: 16px;
+  }
+  .vp-compact {
+    --vp-icon-size: var(--vp-compact-height);
+  }
+  .vp-compact,
+  .vp-compact * {
+    &.vp-btn {
+      gap: 0.5em;
+      height: auto;
+      min-width: 0;
+      min-height: var(--vp-compact-height);
+      padding: 6px 1.5em;
+      font-size: var(--vp-compact-text);
+      /* Here too, so that a button needs no size class of its own. */
+      border-radius: 40px;
+    }
+    &.vp-field {
+      height: var(--vp-compact-height);
+      padding-inline: 1.25em;
+      font-size: var(--vp-compact-text);
+      /* Half the height, so a text area gets the same corners as an input. */
+      border-radius: calc(var(--vp-compact-height) / 2);
+    }
+    &.vp-input.vp-field--error {
+      padding-right: 3em;
+      background-position: right 1.25em center;
+      background-size: 0.75em;
+    }
+    /* As tall as its `rows`. Its first line sits where an input's text does. */
+    &.vp-textarea {
+      height: auto;
+      min-height: calc(var(--vp-compact-height) * 2);
+      padding-block: calc((var(--vp-compact-height) - 1.5em) / 2);
+      line-height: 1.5;
+    }
+    &.vp-select {
+      padding-right: 3em;
+      background-position: right 1.25em center;
+      background-size: 0.9em 0.6em;
+    }
+    @supports (appearance: base-select) {
+      &.vp-select option {
+        padding: 0.4em 1.25em;
+        font-size: inherit;
+        line-height: 1.5;
+      }
+    }
+    &.vp-control {
+      gap: 0.75em;
+      font-size: var(--vp-compact-text);
+      line-height: 1.5;
+    }
+    &.vp-label,
+    &.vp-help,
+    &.vp-notice {
+      font-size: 14px;
+    }
+  }
+
+  /* ── Dialog ─────────────────────────────────────────────────────────── */
+  /* Extension: Figma draws no dialogs. Set --vp-dialog-width to change its
+     width. */
+  .vp-dialog {
+    /* The browser places it like this only while it is open, and it has to fade
+       out in the same place. */
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    width: min(var(--vp-dialog-width, 560px), 100% - 32px);
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    /* The body scrolls instead, so that its scrollbar is cut to the corners. */
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
+    /* It opens over the page, but inherits from wherever it was written. */
+    text-align: start;
+    white-space: normal;
+    color: var(--vp-ink);
+    color-scheme: dark;
+    background: var(--vp-surface);
+    border: 1px solid transparent;
+    border-radius: 24px;
+  }
+  .vp-light .vp-dialog {
+    color-scheme: light;
+  }
+  .vp-dialog[open] {
+    display: flex;
+  }
+  .vp-dialog::backdrop {
+    overflow: hidden;
+    background: rgb(2 0 25 / 0.75);
+  }
+  /* The padding is in here, and it fills a dialog that an app makes taller, so
+     that a click on .vp-dialog itself can only have landed outside. */
+  .vp-dialog__body {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  /* Scrolling over any of them leaves the page behind where it was. */
+  .vp-dialog,
+  .vp-dialog::backdrop,
+  .vp-dialog__body {
+    overscroll-behavior: contain;
+  }
+  .vp-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .vp-dialog__title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+    overflow-wrap: anywhere;
+  }
+  /* 44px to tap, but the header stays as tall as the title and the cross lines
+     up with the edge of the contents. */
+  .vp-dialog__close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: -8px -12px -8px 0;
+    color: var(--vp-soft-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .vp-dialog__close:focus-visible {
+    outline: 2px solid var(--color-morado-2);
+  }
+  @media (hover: hover) {
+    .vp-dialog__close:hover {
+      color: var(--vp-ink);
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+  /* On a phone it rises from the bottom edge, across the whole width. */
+  @media (width < 40rem) {
+    .vp-dialog {
+      width: 100%;
+      margin-bottom: 0;
+      border-radius: 24px 24px 0 0;
+    }
+    .vp-dialog__body {
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+  }
+  /* iOS scrolls the page behind even so. Only on touch screens: elsewhere the
+     scrollbar would disappear and the page would jump sideways. */
+  @media (pointer: coarse) {
+    html:has(.vp-dialog[open]) {
+      overflow: hidden;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .vp-dialog,
+    .vp-dialog::backdrop {
+      opacity: 0;
+      transition:
+        opacity 0.18s,
+        translate 0.18s,
+        overlay 0.18s allow-discrete,
+        display 0.18s allow-discrete;
+    }
+    .vp-dialog {
+      translate: 0 8px;
+    }
+    .vp-dialog[open],
+    .vp-dialog[open]::backdrop {
+      opacity: 1;
+      translate: none;
+    }
+    @starting-style {
+      .vp-dialog[open],
+      .vp-dialog[open]::backdrop {
+        opacity: 0;
+      }
+      .vp-dialog[open] {
+        translate: 0 8px;
+      }
+    }
+  }
+
   /* ── Logo ───────────────────────────────────────────────────────────── */
   .vp-logo {
     height: 64px;
@@ -422,6 +679,118 @@
     /* Its own layer, so other artwork on the page cannot make its edges rough.
        See the note in Logo.tsx. */
     will-change: opacity;
+  }
+
+  /* ── Star, social icons and star line ───────────────────────────────── */
+  .vp-glyph {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  /* Two gradient lines with the four stars between them. */
+  .vp-star-rule {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .vp-star-rule::before,
+  .vp-star-rule::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--vp-gradient) center / 100% 100% no-repeat;
+  }
+  .vp-star-rule::before {
+    rotate: 180deg;
+  }
+  .vp-star-rule > .vp-glyph {
+    width: 16px;
+    height: 16px;
+  }
+  /* Extension: Figma draws them still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .vp-star-rule > .vp-glyph {
+      animation: vp-star-rule-twinkle 2.2s ease-in-out infinite;
+    }
+    .vp-star-rule > :nth-child(2) {
+      animation-delay: 0.28s;
+    }
+    .vp-star-rule > :nth-child(3) {
+      animation-delay: 0.56s;
+    }
+    .vp-star-rule > :nth-child(4) {
+      animation-delay: 0.84s;
+    }
+  }
+  @keyframes vp-star-rule-twinkle {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  /* ── Menu link ──────────────────────────────────────────────────────── */
+  /* Extension: a link or button in a menu, with the brand's line under it. The
+     line appears on hover, and stays under the current page
+     (aria-current="page") and whatever is open (aria-expanded="true"). */
+  .vp-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    border-radius: 6px;
+  }
+  .vp-nav-link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 10px;
+    left: 0;
+    height: 2px;
+    /* Not --vp-gradient: squeezed this thin, its four corners blur together. */
+    background: linear-gradient(
+      90deg,
+      var(--color-menta),
+      var(--color-rosa),
+      var(--color-morado-2)
+    );
+    border-radius: 1px;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.2s;
+  }
+  .vp-nav-link[aria-current="page"]::after,
+  .vp-nav-link[aria-expanded="true"]::after {
+    scale: 1;
+  }
+  @media (hover: hover) {
+    .vp-nav-link:hover::after {
+      scale: 1;
+    }
+  }
+  .vp-nav-link:focus-visible {
+    outline: 2px solid var(--color-morado-2);
+    outline-offset: 3px;
+  }
+
+  /* ── Skip link ──────────────────────────────────────────────────────── */
+  /* Extension: out of sight until the keyboard reaches it. */
+  .vp-skip-link {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 100;
+    padding: 12px 20px;
+    font: 600 16px / 1.5 var(--font-ui);
+    color: var(--vp-surface);
+    background: var(--vp-ink);
+    border-radius: 40px;
+    outline: 2px solid var(--color-morado-2);
+    outline-offset: 3px;
+  }
+  .vp-skip-link:not(:focus) {
+    clip-path: inset(50%);
   }
 
   /* ── Loader ─────────────────────────────────────────────────────────── */
@@ -582,7 +951,8 @@
     }
   }
 
-  /* Windows contrast themes remove shadows, which draw every edge above. */
+  /* Windows contrast themes remove shadows, which draw the edges of every
+     control above, and gradients. They show the transparent borders. */
   @media (forced-colors: active) {
     .vp-btn,
     .vp-field {
@@ -599,6 +969,9 @@
     .vp-check,
     .vp-radio {
       appearance: auto;
+    }
+    .vp-nav-link::after {
+      background: LinkText;
     }
   }
 }
